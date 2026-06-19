@@ -2,6 +2,12 @@
 eeepc_user: cwage
 eeepc_dotfiles_path: "/home/{{ eeepc_user }}/git/cwage/dotfiles"
 
+# Lid-close behavior on external power (power tag). On battery the lid suspends
+# (systemd default, left untouched). When the charger is plugged in, keep the
+# machine awake instead so lid-shut updates/syncs can run. Set back to "suspend"
+# to restore the stock behavior on AC.
+eeepc_lid_switch_external_power: ignore
+
 # Pared-down X session script for this hardware, kept in the dotfiles repo
 # alongside the per-host variants (.xsession.thinkpad, etc.).
 eeepc_xsession_source: "{{ eeepc_dotfiles_path }}/.xsession.eee"

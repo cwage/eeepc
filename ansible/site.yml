@@ -10,6 +10,11 @@
       systemd:
         daemon_reload: true
 
+    - name: Restart systemd-logind
+      service:
+        name: systemd-logind
+        state: restarted
+
     - name: Update systemd hwdb
       command: systemd-hwdb update
 
@@ -518,3 +523,29 @@
         daemon_reload: true
       when: eeepc_console_unit.stat.exists
       tags: [never, console]
+
+    - name: Ensure systemd-logind drop-in directory exists
+      file:
+        path: /etc/systemd/logind.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      tags: [never, power, lid]
+
+    - name: Set lid-close behavior on external power
+      copy:
+        dest: /etc/systemd/logind.conf.d/10-eeepc-lid.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          # Managed by the eeepc ansible repo (power tag). On battery the lid
+          # suspends -- the systemd default (HandleLidSwitch=suspend), left
+          # untouched. On external power, keep the machine awake so lid-shut
+          # updates/syncs can run; HandleLidSwitchExternalPower is otherwise
+          # unset and would inherit the suspend default.
+          [Login]
+          HandleLidSwitchExternalPower={{ eeepc_lid_switch_external_power }}
+      notify: Restart systemd-logind
+      tags: [never, power, lid]
