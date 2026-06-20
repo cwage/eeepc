@@ -518,3 +518,21 @@
         daemon_reload: true
       when: eeepc_console_unit.stat.exists
       tags: [never, console]
+
+    - name: Reapply console palette on resume
+      copy:
+        dest: /usr/lib/systemd/system-sleep/eeepc-console-palette
+        owner: root
+        group: root
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          # Managed by the eeepc ansible repo (console tag). On i915/fbcon the
+          # text-console colormap reverts to kernel defaults across a
+          # suspend/resume, and eeepc-console-colors.service only applies the
+          # Solarized palette once at boot. systemd-suspend runs this hook with
+          # $1=pre|post (and $2=suspend|hibernate|...); reapply on resume so the
+          # VTs keep their palette.
+          [ "$1" = post ] || exit 0
+          [ -r /etc/eeepc-console-palette ] && exec /usr/bin/setvtrgb /etc/eeepc-console-palette
+      tags: [never, console]
