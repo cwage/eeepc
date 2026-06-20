@@ -477,10 +477,15 @@
         # off-white (the default background) and slot 7 = #222222 (the default
         # foreground, matching the xterm). No comments/blank lines -- setvtrgb
         # parses exactly three numeric rows.
+        #
+        # Slot 15 (bright white) is base03 near-black (0,43,54), NOT base3: on a
+        # light background, TUIs that draw chrome in bright white (e.g. Claude
+        # Code's tool-call labels) would otherwise render off-white-on-off-white
+        # and vanish. Keeping 15 dark makes bright-white text legible here.
         content: |
-          253,220,133,181,38,211,42,34,0,203,88,34,131,108,147,253
-          246,50,153,137,139,54,161,34,43,75,110,34,148,113,161,246
-          227,47,0,0,210,130,152,34,54,22,117,34,150,196,161,227
+          253,220,133,181,38,211,42,34,0,203,88,34,131,108,147,0
+          246,50,153,137,139,54,161,34,43,75,110,34,148,113,161,43
+          227,47,0,0,210,130,152,34,54,22,117,34,150,196,161,54
       notify: Apply console palette
       tags: [never, console]
 
@@ -517,4 +522,22 @@
         state: started
         daemon_reload: true
       when: eeepc_console_unit.stat.exists
+      tags: [never, console]
+
+    - name: Reapply console palette on resume
+      copy:
+        dest: /usr/lib/systemd/system-sleep/eeepc-console-palette
+        owner: root
+        group: root
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          # Managed by the eeepc ansible repo (console tag). On i915/fbcon the
+          # text-console colormap reverts to kernel defaults across a
+          # suspend/resume, and eeepc-console-colors.service only applies the
+          # Solarized palette once at boot. systemd-suspend runs this hook with
+          # $1=pre|post (and $2=suspend|hibernate|...); reapply on resume so the
+          # VTs keep their palette.
+          [ "$1" = post ] || exit 0
+          [ -r /etc/eeepc-console-palette ] && exec /usr/bin/setvtrgb /etc/eeepc-console-palette
       tags: [never, console]
