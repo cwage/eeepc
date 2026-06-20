@@ -477,10 +477,15 @@
         # off-white (the default background) and slot 7 = #222222 (the default
         # foreground, matching the xterm). No comments/blank lines -- setvtrgb
         # parses exactly three numeric rows.
+        #
+        # Slot 15 (bright white) is base03 near-black (0,43,54), NOT base3: on a
+        # light background, TUIs that draw chrome in bright white (e.g. Claude
+        # Code's tool-call labels) would otherwise render off-white-on-off-white
+        # and vanish. Keeping 15 dark makes bright-white text legible here.
         content: |
-          253,220,133,181,38,211,42,34,0,203,88,34,131,108,147,253
-          246,50,153,137,139,54,161,34,43,75,110,34,148,113,161,246
-          227,47,0,0,210,130,152,34,54,22,117,34,150,196,161,227
+          253,220,133,181,38,211,42,34,0,203,88,34,131,108,147,0
+          246,50,153,137,139,54,161,34,43,75,110,34,148,113,161,43
+          227,47,0,0,210,130,152,34,54,22,117,34,150,196,161,54
       notify: Apply console palette
       tags: [never, console]
 
